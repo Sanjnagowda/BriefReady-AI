@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriefReady AI | Workspace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+            <h2>BriefReady AI</h2>
+            <small>TEAM LUMORA</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+        <a href="#overview" class="active">◈ Overview</a>
+        <a href="#workspace">▤ Project Workspace</a>
+        <a href="#dna">◎ Requirement DNA</a>
+        <a href="#radar">◉ Conflict Radar</a>
+        <a href="#bridge">↗ Client Bridge</a>
+        <a href="#brief">▧ Brief Studio</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <strong>BriefReady AI v1.0</strong>
+        <p>Built by Team Lumora</p>
+    </div>
+</aside>
+
+<div class="dashboard">
+
+    <header>
+        <div>Workspace / Overview</div>
+        <div class="system-status">● Prototype mode</div>
+    </header>
+
+    <main id="overview">
+
+        <section class="hero">
+            <div class="tag">REQUIREMENT INTELLIGENCE PLATFORM</div>
+            <h1>Build with <span>clarity.</span></h1>
+            <p>From unstructured requests to evidence-backed project decisions.</p>
+        </section>
+
+        <div class="workspace-grid">
+
+            <section class="panel" id="workspace">
+                <div class="section-label">01 / INPUT</div>
+                <h2>Project Workspace</h2>
+                <p>Paste your original client request.</p>
+
+                <textarea id="request"
+                    placeholder="Enter your client requirements here..."></textarea>
+
+                <div class="actions">
+                    <button id="analyzeBtn" disabled>
+                        ✦ Analyze Requirements
+                    </button>
+                    <button class="secondary" id="demoBtn">
+                        Try Sample
+                    </button>
+                </div>
+
+                <p id="status">AI integration pending.</p>
+            </section>
+
+            <section class="panel readiness">
+                <div class="section-label">02 / INTELLIGENCE</div>
+                <h2>Brief Readiness Index</h2>
+
+                <div class="score-ring">
+                    <div class="score-inner">
+                        <strong id="score">--%</strong>
+                        <small>READINESS</small>
+                    </div>
+                </div>
+
+                <p>Awaiting requirement analysis</p>
+
+                <div class="legend">
+                    <div><i class="green"></i> Confirmed</div>
+                    <div><i class="yellow"></i> Unclear</div>
+                    <div><i class="red"></i> Missing</div>
+                </div>
+            </section>
+        </div>
+
+        <section class="metrics">
+            <div class="metric confirmed">
+                <h3>Confirmed</h3>
+                <strong id="confirmedCount">--</strong>
+                <p>Evidence-backed details</p>
+            </div>
+
+            <div class="metric unclear">
+                <h3>Unclear</h3>
+                <strong id="unclearCount">--</strong>
+                <p>Needs clarification</p>
+            </div>
+
+            <div class="metric missing">
+                <h3>Missing</h3>
+                <strong id="missingCount">--</strong>
+                <p>Information gaps</p>
+            </div>
+
+            <div class="metric">
+                <h3>Conflicts</h3>
+                <strong id="conflictCount">--</strong>
+                <p>Potential contradictions</p>
+            </div>
+        </section>
+
+        <section class="panel" id="dna">
+            <div class="section-label">03 / TRACEABILITY</div>
+            <h2>Requirement DNA</h2>
+            <p>Trace every requirement to its original evidence.</p>
+            <div id="requirements" class="empty">
+                Analyze a request to view extracted requirements.
+            </div>
+        </section>
+
+        <section class="features">
+
+            <div class="panel" id="radar">
+                <div class="section-label">04 / RISK DETECTION</div>
+                <h2>Smart Conflict Radar</h2>
+                <p>Detect ambiguity and conflicting requirements.</p>
+                <div id="conflicts" class="empty">
+                    Awaiting analysis
+                </div>
+            </div>
+
+            <div class="panel" id="bridge">
+                <div class="section-label">05 / COLLABORATION</div>
+                <h2>One-Click Client Bridge</h2>
+                <p>Resolve requirement gaps through client feedback.</p>
+                <button disabled>Generate Client Link</button>
+            </div>
+
+            <div class="panel">
+                <div class="section-label">06 / VALIDATION</div>
+                <h2>Approval Gate</h2>
+                <p>Review critical gaps before approving a project.</p>
+                <div class="empty">Awaiting validation</div>
+            </div>
+
+            <div class="panel">
+                <div class="section-label">07 / CLARIFICATION</div>
+                <h2>Priority Questions</h2>
+                <p>Ask the right questions before development.</p>
+                <div id="questions" class="empty">
+                    No questions generated yet.
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel" id="brief">
+            <div class="section-label">08 / DOCUMENTATION</div>
+            <h2>Brief Studio</h2>
+            <p>Review and edit your structured project brief.</p>
+
+            <textarea id="briefOutput"
+                placeholder="Your generated project brief will appear here..."></textarea>
+
+            <h2>Deliverables Checklist</h2>
+            <div id="checklist" class="empty">
+                No deliverables generated yet.
+            </div>
+
+            <div class="actions">
+                <button id="copyBtn">Copy Brief</button>
+                <button id="exportPdfBtn">Export PDF</button>
+            </div>
+        </section>
+
+        <footer>
+            BriefReady AI · Engineered by Team Lumora
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='jspdf.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{{ url_for('static', filename='pdf.js') }}"></script>
+</body>
+</html>

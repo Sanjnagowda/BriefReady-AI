@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Client Bridge | BriefReady AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body.client-body {
+            margin: 0;
+            min-height: 100vh;
+            background: #080f20;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .client-container {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .client-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 35px;
+        }
+
+        .client-logo {
+            background: #2563eb;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .client-hero {
+            background: linear-gradient(135deg,
+                #172554, #111827);
+            border: 1px solid #334155;
+            border-radius: 22px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .client-tag {
+            color: #60a5fa;
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .client-hero h1 {
+            font-size: 30px;
+            margin: 15px 0;
+        }
+
+        .client-hero p {
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .client-progress {
+            margin: 25px 0;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #263449;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0%;
+            background: #3b82f6;
+            transition: width 0.3s;
+        }
+
+        .question-card {
+            background: #111c30;
+            border: 1px solid #293950;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+        }
+
+        .question-card h3 {
+            line-height: 1.6;
+            font-size: 17px;
+        }
+
+        .priority-label {
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .question-card textarea {
+            width: 100%;
+            min-height: 110px;
+            background: #080f20;
+            border: 1px solid #334155;
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        .question-card textarea:focus {
+            outline: 2px solid #3b82f6;
+        }
+
+        .unsure-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .client-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg,
+                #2563eb, #4f46e5);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .client-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #clientStatus {
+            padding: 15px 0;
+            line-height: 1.6;
+        }
+
+        .client-footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 35px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .client-hero {
+                padding: 20px;
+            }
+
+            .client-hero h1 {
+                font-size: 25px;
+            }
+
+            .question-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="client-body"
+      data-bridge-id="{{ bridge_id }}">
+
+    <main class="client-container">
+
+        <header class="client-header">
+            <div class="client-logo">B</div>
+
+            <div>
+                <strong>BriefReady AI</strong>
+                <div style="color:#94a3b8;font-size:12px;">
+                    TEAM LUMORA
+                </div>
+            </div>
+        </header>
+
+        <section class="client-hero">
+
+            <div class="client-tag">
+                CLIENT COLLABORATION
+            </div>
+
+            <h1>Let's clarify your project.</h1>
+
+            <p>
+                Your development team needs a few
+                additional details to prepare an
+                accurate project brief.
+            </p>
+
+            <p>
+                Answer the questions below.
+                If you are unsure, you can indicate
+                that you need a recommendation.
+            </p>
+
+        </section>
+
+        <section class="client-progress">
+
+            <strong id="progressText">
+                Loading questions...
+            </strong>
+
+            <div class="progress-track">
+                <div id="progressFill"></div>
+            </div>
+
+        </section>
+
+        <form id="clientForm">
+
+            <div id="clientQuestions"></div>
+
+            <button type="submit"
+                    id="submitAnswers"
+                    class="client-submit"
+                    disabled>
+
+                Submit Clarifications
+
+            </button>
+
+        </form>
+
+        <div id="clientStatus"
+             role="status"
+             aria-live="polite">
+        </div>
+
+        <footer class="client-footer">
+            BriefReady AI · Built by Team Lumora
+            <br><br>
+            Please do not include passwords,
+            payment details or sensitive information.
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='client.js') }}">
+    </script>
+
+</body>
+</html>

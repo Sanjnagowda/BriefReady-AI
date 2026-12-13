@@ -1,0 +1,11 @@
+venv/
+.venv/
+.env
+.env.*
+__pycache__/
+*.pyc
+serviceAccountKey*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+.vscode/
