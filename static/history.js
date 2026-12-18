@@ -108,6 +108,7 @@ async function showProjectHistory(project) {
 
             if (v.comparison) {
                 const c = v.comparison;
+                card.append(renderScopeRadar(c));
 
                 card.append(
                     el('p',

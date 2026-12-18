@@ -1,3 +1,4 @@
+from scope_engine import detect_scope_changes
 import secrets
 from datetime import datetime, timezone
 
@@ -214,6 +215,8 @@ def save_version(db, project_id, token, analysis, expected_version=None):
         comparison = compare_versions(
             previous["analysis"], analysis
         )
+
+        comparison["scope_radar"] = detect_scope_changes(comparison)
 
         now = timestamp()
 
