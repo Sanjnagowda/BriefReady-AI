@@ -223,6 +223,7 @@ function evidence(card, quote, source) {
 
 function renderResults(data) {
     renderApprovalGate(data);
+    renderReadinessIntelligence(data);
     const m = data.metrics;
 
     const score = Math.max(
