@@ -1,3 +1,4 @@
+from requirement_engine import preserve_requirement
 from project_history import create_project, load_project, save_version, authorized_project
 import os
 import json
@@ -105,8 +106,18 @@ def analyze():
                 return error('Unauthorized access.', 403)
             if saved.get('status') != 'Completed':
                 return error('Client responses are still pending.', 409)
+            pid = request.headers.get('X-Project-ID', '')
+            pt = request.headers.get('X-Project-Token', '')
+            if not valid_id(pid) or pid != saved.get('project_id'):
+                return error('Bridge project mismatch.', 403)
+            try:
+                _, current_project = authorized_project(db, pid, pt)
+            except PermissionError:
+                return error('Project access denied.', 403)
+            if current_project['latest_version'] != saved.get('project_version'):
+                return error('Project changed. Create a new clarification bridge.', 409)
             original = saved.get('original_request', '')
-            answers = records(saved.get('answers', []))
+            answers = records(saved.get('previous_clarifications', [])) + records(saved.get('answers', []))
             previous = records(saved.get('previous_requirements', []))
             previous_conflicts = records(saved.get('previous_conflicts', []))
         if not isinstance(original, str) or not original.strip() or len(original) > 20000:
@@ -131,7 +142,7 @@ from the original request or definite client answers. Missing has empty evidence
 Flag vague terms and potential conflicts. Do not guess resolutions. Different
 milestones may be compatible if their scopes are clarified. Unresolved conflicts
 must not be confirmed. Never confirm uncertain answers or recommendations.
-Preserve previous requirements and priorities; do not omit unresolved items.
+Preserve previous requirements and priorities; do not omit unresolved items. Reuse the exact previous requirement ID when updating the same requirement, even if its title changes. Use new IDs only for genuinely new requirements. Use definite client answers as exact evidence when they clarify existing requirements.
 Review every previous conflict. Propose resolution only when a definite client answer explicitly resolves the contradiction. Include conflict_resolutions as a JSON array with conflict_id, resolution_evidence and explanation. Copy the previous conflict ID exactly. Resolution evidence must be an exact quote from a definite client answer. Never resolve a conflict merely because it was omitted. Ask short prioritized questions. Return only JSON with this structure:
 {"conflict_resolutions":[{"conflict_id":"Exact previous conflict ID","resolution_evidence":"Exact client answer quote","explanation":"Explain how the answer resolves the conflict"}], "requirements":[{"id":"R1","title":"Requirement","category":"Feature","status":"Confirmed","evidence":"Exact quote","explanation":"Reason","priority":"High"}],"conflicts":[{"title":"Potential conflict","description":"Reason","evidence":["Exact quote 1","Exact quote 2"],"severity":"High"}],"questions":[{"question":"Question","priority":"High"}],"deliverables":[{"title":"Deliverable","status":"Confirmed","evidence":"Exact quote"}]}
 PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifications=clarifications, previous_requirements=previous, previous_conflicts=previous_conflicts), ensure_ascii=False)
@@ -155,7 +166,9 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
             source = source_of(quote, sources)
             status = item.get('status')
             status = status if status in STATUSES and source else 'Missing'
-            matched = next((old for old in previous if text(old.get('title'), 300).casefold() == title.casefold()), None)
+            matched = next((old for old in previous if old.get('id') not in used and old.get('id') == item.get('id')), None)
+            if not matched:
+                matched = next((old for old in previous if text(old.get('title'), 300).casefold() == title.casefold()), None)
             rid = text(matched.get('id'), 40) if matched else ''
             rid = rid or 'R-' + secrets.token_hex(6)
             while rid in used:
@@ -164,7 +177,7 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
             requirements.append(dict(id=rid, title=title, category=text(item.get('category'), 100) or 'Feature', status=status, evidence=quote if status != 'Missing' else '', evidence_source=source if status != 'Missing' else '', explanation=text(item.get('explanation')) if source else 'Exact source evidence could not be verified.', priority=priority(item.get('priority'))))
         for old in previous:
             title = text(old.get('title'), 300)
-            if not title or any(x['title'].casefold() == title.casefold() for x in requirements):
+            if not title or old.get('id') in used or any(x['title'].casefold() == title.casefold() for x in requirements):
                 continue
             rid = text(old.get('id'), 40) or f'R{len(requirements)+1}'
             while rid in used:
@@ -184,7 +197,7 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
             conflicts.append(dict(title=title, description=text(item.get('description')), evidence=quotes, evidence_sources=[source_of(q, sources) for q in quotes], evidence_verified=len(quotes)>=2, severity=priority(item.get('severity'))))
         conflicts = track_conflicts(conflicts, previous_conflicts, clarifications)
         conflicts = apply_resolutions(conflicts, records(raw.get('conflict_resolutions')), clarifications)
-        conflict_quotes = [q for c in conflicts for q in c['evidence']]
+        conflict_quotes = [q for c in conflicts if c.get('status') != 'Resolved' for q in c.get('evidence', [])]
         def overlaps_conflict(quote):
             return bool(isinstance(quote, str) and quote and any(quote in q or q in quote for q in conflict_quotes))
         for item in requirements:
@@ -208,6 +221,8 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
         questions.sort(key=lambda x: WEIGHTS[x['priority']], reverse=True)
         questions = questions[:30]
         unsure = sum(x['uncertain'] for x in clarifications)
+        previous_by_id = {r.get('id'): r for r in previous}
+        requirements = [preserve_requirement(r, previous_by_id.get(r.get('id'))) for r in requirements]
         metrics = calculate_readiness(requirements, conflicts, unsure)
         confirmed = metrics['confirmed']
         unclear = metrics['unclear']
@@ -229,7 +244,7 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
             if not valid_id(project_id):
                 return error('Invalid project ID', 400)
             try:
-                saved = save_version(db, project_id, project_token, result)
+                saved = save_version(db, project_id, project_token, result, expected_version=current_project['latest_version'] if bridge_id else None)
             except PermissionError:
                 return error('Project access denied', 403)
             project = dict(project_id=project_id, access_token=project_token, version=saved['version'])
@@ -272,7 +287,18 @@ def create_bridge():
         previous.append(dict(id=text(item.get('id'),40), title=text(item.get('title'),300), category=text(item.get('category'),100), evidence=text(item.get('evidence')), priority=priority(item.get('priority')), status=item.get('status') if item.get('status') in STATUSES else 'Missing'))
     bridge_id, token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     try:
-        bridge_ref(bridge_id).set(dict(original_request=original, questions=validated, previous_requirements=previous, previous_conflicts=records(data.get('previous_conflicts'))[:100], answers=[], owner_token=token, status='Pending', created_at=firestore.SERVER_TIMESTAMP))
+        project_id = request.headers.get('X-Project-ID', '')
+        project_token = request.headers.get('X-Project-Token', '')
+        if not valid_id(project_id):
+            return error('Valid project access required.', 403)
+        try:
+            ref, project = authorized_project(db, project_id, project_token)
+        except PermissionError:
+            return error('Project access denied.', 403)
+        snapshot = ref.collection('versions').document(str(project['latest_version'])).get().to_dict()['analysis']
+        previous = snapshot.get('requirements', [])
+        original = snapshot['original_request']
+        bridge_ref(bridge_id).set(dict(original_request=original, questions=validated, previous_requirements=previous, previous_conflicts=snapshot.get('conflicts', []), previous_clarifications=snapshot.get('client_clarifications', []), project_id=project_id, project_version=project['latest_version'], answers=[], owner_token=token, status='Pending', created_at=firestore.SERVER_TIMESTAMP))
         base = os.getenv('PUBLIC_BASE_URL', request.host_url).rstrip('/')
         return jsonify(bridge_id=bridge_id, owner_token=token, client_link=base+'/client/'+bridge_id, status='Pending')
     except Exception as exc:

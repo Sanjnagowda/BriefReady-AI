@@ -40,7 +40,7 @@ function button(label, fn) {
 async function api(url, data, token) {
     const headers = {};
 
-    if (url === '/api/analyze' && data && data.bridge_id && analysis && analysis.project) {
+    if ((url === '/api/create-bridge' || (url === '/api/analyze' && data && data.bridge_id)) && analysis && analysis.project) {
         headers['X-Project-ID'] = analysis.project.project_id;
         headers['X-Project-Token'] = analysis.project.access_token;
     }
@@ -442,7 +442,9 @@ analyzeBtn.addEventListener('click', async () => {
     busy = true;
     syncButtons();
 
-    analyzeBtn.textContent = 'Analyzing...';
+    const analysisStarted = performance.now();
+    analyzeBtn.classList.add('analyzing');
+    const analysisTimer = setInterval(() => { analyzeBtn.textContent = 'Analyzing... ' + ((performance.now()-analysisStarted)/1000).toFixed(1) + 's'; }, 100);
 
     statusText.textContent =
         'AI is extracting requirements and verifying evidence...';
@@ -457,13 +459,15 @@ analyzeBtn.addEventListener('click', async () => {
         showProjectHistory(analysis.project);
 
         statusText.textContent =
-            'Analysis completed successfully.';
+            'Analysis completed in ' + ((performance.now()-analysisStarted)/1000).toFixed(1) + ' seconds.';
 
     } catch (e) {
         analysis = null;
         statusText.textContent = e.message;
 
     } finally {
+        clearInterval(analysisTimer);
+        analyzeBtn.classList.remove('analyzing');
         busy = false;
 
         analyzeBtn.textContent =
@@ -769,6 +773,10 @@ async function reanalyze(b, g) {
 
         statusText.textContent =
             'Intelligent re-analysis completed successfully.';
+
+        activeBridge = null;
+        clearTimeout(timer);
+        timer = null;
 
     } catch (e) {
         if (

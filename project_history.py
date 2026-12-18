@@ -39,7 +39,7 @@ def compare_versions(previous, current):
 
         for field in (
             "title", "status", "evidence",
-            "priority", "category"
+            "priority", "category", "review_status"
         ):
             if before.get(field) != item.get(field):
                 changes[field] = {

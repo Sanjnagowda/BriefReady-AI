@@ -1129,3 +1129,34 @@ nav a.active svg {
     opacity: 1 !important;
     cursor: not-allowed;
 }
+#analyzeBtn.analyzing {
+    position: relative;
+    overflow: hidden;
+    background: #2563eb !important;
+    color: white !important;
+    opacity: 1 !important;
+    cursor: wait;
+}
+
+#analyzeBtn.analyzing::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    height: 4px;
+    background: #93c5fd;
+    animation: analysisLoading 1.2s linear infinite;
+}
+
+@keyframes analysisLoading {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #analyzeBtn.analyzing::after {
+        animation: none;
+    }
+}
+
