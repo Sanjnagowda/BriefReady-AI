@@ -40,6 +40,11 @@ function button(label, fn) {
 async function api(url, data, token) {
     const headers = {};
 
+    if (url === '/api/analyze' && data && data.bridge_id && analysis && analysis.project) {
+        headers['X-Project-ID'] = analysis.project.project_id;
+        headers['X-Project-Token'] = analysis.project.access_token;
+    }
+
     if (token) {
         headers['X-Owner-Token'] = token;
     }
@@ -446,6 +451,7 @@ analyzeBtn.addEventListener('click', async () => {
         );
 
         renderResults(analysis);
+        showProjectHistory(analysis.project);
 
         statusText.textContent =
             'Analysis completed successfully.';
@@ -742,6 +748,7 @@ async function reanalyze(b, g) {
         renderResults(result);
 
         analysis = result;
+        showProjectHistory(result.project);
 
         const delta =
             Number(result.metrics.readiness) -

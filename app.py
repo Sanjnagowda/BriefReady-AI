@@ -1,3 +1,4 @@
+from project_history import create_project, load_project, save_version, authorized_project
 import os
 import json
 import re
@@ -221,7 +222,23 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
         lines += ['', '4. POTENTIAL CONFLICTS'] + ([f'- {x["title"]}: Requires clarification' for x in conflicts] or ['None identified.'])
         lines += ['', '5. PRIORITY QUESTIONS'] + ([f'- [{x["priority"]}] {x["question"]}' for x in questions] or ['None identified.'])
         lines += ['', '6. READINESS AND APPROVAL', f'Brief Readiness Index: {score}%', f'Approval status: {approval}', 'Final approval requires human review.']
-        return jsonify(requirements=requirements, conflicts=conflicts, questions=questions, deliverables=deliverables, brief='\n'.join(lines), original_request=original, client_clarifications=clarifications, approval=approval, ai_model=payload.get('model', MODEL), analysis_type='Re-analysis' if bridge_id else 'Initial analysis', metrics=metrics)
+        result = dict(requirements=requirements, conflicts=conflicts, questions=questions, deliverables=deliverables, brief='\n'.join(lines), original_request=original, client_clarifications=clarifications, approval=approval, ai_model=payload.get('model', MODEL), analysis_type='Re-analysis' if bridge_id else 'Initial analysis', metrics=metrics)
+        project_id = request.headers.get('X-Project-ID', '')
+        project_token = request.headers.get('X-Project-Token', '')
+        if project_id or project_token:
+            if not valid_id(project_id):
+                return error('Invalid project ID', 400)
+            try:
+                saved = save_version(db, project_id, project_token, result)
+            except PermissionError:
+                return error('Project access denied', 403)
+            project = dict(project_id=project_id, access_token=project_token, version=saved['version'])
+        else:
+            project = create_project(db, result)
+        result['project'] = project
+        response = jsonify(result)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
     except requests.exceptions.Timeout:
         return error('AI request timed out. Please retry.', 504)
     except requests.exceptions.RequestException:
@@ -345,6 +362,21 @@ def security_headers(response):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
+
+
+@app.route('/api/projects/<project_id>')
+def get_saved_project(project_id):
+    if not valid_id(project_id):
+        return error('Invalid project ID', 400)
+    try:
+        result = load_project(db, project_id, request.headers.get('X-Project-Token', ''))
+        response = jsonify(result)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except PermissionError:
+        return error('Project access denied', 403)
+    except Exception:
+        return error('Unable to load project', 503)
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=int(os.getenv('PORT','5000')), debug=False)
