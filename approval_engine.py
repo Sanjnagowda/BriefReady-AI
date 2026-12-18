@@ -88,3 +88,38 @@ def review_requirement(analysis, requirement_id, decision):
         )
 
     return refresh_metrics(result)
+def final_approval(analysis):
+    result = refresh_metrics(deepcopy(analysis))
+    metrics = result["metrics"]
+
+    if metrics["blockers"]:
+        raise ValueError(
+            "Approval blocked: " +
+            ", ".join(metrics["blockers"])
+        )
+
+    if metrics["unclear"] or metrics["missing"]:
+        raise ValueError(
+            "Resolve all unclear and missing requirements first"
+        )
+
+    if result.get("questions"):
+        raise ValueError(
+            "Outstanding clarification questions remain"
+        )
+
+    pending = [
+        r for r in result.get("requirements", [])
+        if r.get("review_status") != "Approved"
+    ]
+
+    if pending:
+        raise ValueError(
+            f"{len(pending)} requirements still need human approval"
+        )
+
+    result["approval"] = "Approved"
+    result["metrics"]["approval"] = "Approved"
+    result["final_approved"] = True
+
+    return result

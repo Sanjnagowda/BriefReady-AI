@@ -137,7 +137,7 @@ function reset() {
     $('score').textContent = '0%';
 
     document.querySelector('.score-ring').style.background =
-        'conic-gradient(#263247 360deg, #263247 0deg)';
+        'conic-gradient(#e4e4e7 360deg, #e4e4e7 0deg)';
 
     document.querySelector('.readiness > p').textContent =
         'Awaiting analysis';
@@ -158,7 +158,7 @@ function reset() {
 const comparison = el('p', '');
 
 comparison.style.cssText =
-    'font-size:14px;margin-top:10px;color:#93c5fd';
+    'font-size:14px;margin-top:10px;color:#1d4ed8';
 
 document.querySelector('.readiness').appendChild(comparison);
 
@@ -222,6 +222,7 @@ function evidence(card, quote, source) {
 // Render analysis results
 
 function renderResults(data) {
+    renderApprovalGate(data);
     const m = data.metrics;
 
     const score = Math.max(
@@ -233,8 +234,8 @@ function renderResults(data) {
 
     document.querySelector('.score-ring').style.background =
         `conic-gradient(
-            #818cf8 ${score * 3.6}deg,
-            #263247 0deg
+            #4f46e5 ${score * 3.6}deg,
+            #e4e4e7 0deg
         )`;
 
     document.querySelector('.readiness > p').textContent =
@@ -564,7 +565,7 @@ function renderBridge(b) {
     );
 
     status.id = 'bridgeStatus';
-    status.style.color = '#fbbf24';
+    status.style.color = '#92400e';
 
     const field = el('input');
 
@@ -572,8 +573,8 @@ function renderBridge(b) {
     field.readOnly = true;
 
     field.style.cssText =
-        'width:100%;padding:12px;background:#080f20;' +
-        'color:#93c5fd;border:1px solid #334155;' +
+        'width:100%;padding:12px;background:#eff6ff;' +
+        'color:#1d4ed8;border:1px solid #bfdbfe;' +
         'border-radius:8px;margin:12px 0';
 
     const open = el('a', 'Open Questionnaire');
@@ -583,7 +584,7 @@ function renderBridge(b) {
     open.rel = 'noopener noreferrer';
 
     open.style.cssText =
-        'display:inline-block;color:#60a5fa;margin:15px';
+        'display:inline-block;color:#2563eb;margin:15px';
 
     const answers = el('div');
 
@@ -631,7 +632,7 @@ async function poll(b, g) {
             status.textContent =
                 'Client responses received';
 
-            status.style.color = '#4ade80';
+            status.style.color = '#047857';
 
             displayAnswers(list(data.answers));
 
@@ -689,8 +690,8 @@ function displayAnswers(answers) {
                 .test(String(r.answer).trim());
 
         a.style.color = uncertain
-            ? '#fbbf24'
-            : '#4ade80';
+            ? '#92400e'
+            : '#047857';
 
         c.append(
             el('strong', r.question),
@@ -764,7 +765,7 @@ async function reanalyze(b, g) {
         status.textContent =
             'Client responses incorporated. Re-analysis complete.';
 
-        status.style.color = '#4ade80';
+        status.style.color = '#047857';
 
         statusText.textContent =
             'Intelligent re-analysis completed successfully.';
@@ -780,7 +781,7 @@ async function reanalyze(b, g) {
         status.textContent =
             'Re-analysis failed: ' + e.message;
 
-        status.style.color = '#fbbf24';
+        status.style.color = '#92400e';
 
         statusText.textContent =
             'Original analysis retained. Retry re-analysis in Client Bridge.';

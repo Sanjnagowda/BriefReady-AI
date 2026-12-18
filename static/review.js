@@ -103,3 +103,82 @@ function addReviewControls(card, item, type) {
 
     card.append(controls);
 }
+function renderApprovalGate(data) {
+    const panel = $('approvalDetails');
+
+    if (!panel) return;
+
+    panel.replaceChildren();
+
+    const metrics = data.metrics || {};
+    const requirements = list(data.requirements);
+
+    const pending = requirements.filter(
+        r => r.review_status !== 'Approved'
+    ).length;
+
+    const blockers = [...list(metrics.blockers)];
+
+    if (metrics.unclear || metrics.missing) {
+        blockers.push('Unresolved requirements remain');
+    }
+
+    if (list(data.questions).length) {
+        blockers.push('Outstanding clarification questions');
+    }
+
+    if (pending) {
+        blockers.push(
+            pending + ' requirements need human approval'
+        );
+    }
+
+    if (data.final_approved && !blockers.length) {
+        panel.append(
+            el('h3', 'Project Approved'),
+            el('p', 'All approval checks passed.')
+        );
+
+        panel.style.color = '#34d399';
+        return;
+    }
+
+    panel.style.color = '';
+
+    panel.append(
+        el('h3', blockers.length
+            ? 'Approval Blocked'
+            : 'Ready for Final Approval')
+    );
+
+    for (const reason of blockers) {
+        panel.append(el('p', '• ' + reason));
+    }
+
+    panel.append(
+        el('p',
+            'Requirements approved: ' +
+            (requirements.length - pending) +
+            ' / ' + requirements.length)
+    );
+
+    const approve = button(
+        'Approve Final Project',
+        () => submitReview('final', null, 'approve')
+    );
+
+    approve.disabled =
+        blockers.length > 0 || !data.project;
+
+    approve.style.cssText =
+        'margin-top:16px;padding:12px 18px;' +
+        'border-radius:10px;background:#059669;' +
+        'color:white;';
+
+    if (approve.disabled) {
+        approve.style.opacity = '0.45';
+        approve.style.cursor = 'not-allowed';
+    }
+
+    panel.append(approve);
+}

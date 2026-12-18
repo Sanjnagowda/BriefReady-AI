@@ -68,6 +68,9 @@ async function showProjectHistory(project) {
             ),
             el('h3', 'Readiness Evolution')
         );
+        historyPanel.append(
+    renderReadinessChart(history.versions)
+);
 
         for (const v of history.versions) {
             const score = Math.max(0, Math.min(
@@ -91,14 +94,14 @@ async function showProjectHistory(project) {
             const track = el('div');
 
             track.style.cssText =
-                'height:10px;background:#334155;' +
+                'height:10px;background:#e4e4e7;' +
                 'border-radius:10px;overflow:hidden;';
 
             const bar = el('div');
 
             bar.style.cssText =
                 `height:100%;width:${score}%;` +
-                'background:#14b8a6;border-radius:10px;';
+                'background:#4f46e5;border-radius:10px;';
 
             track.append(bar);
             card.append(track);
@@ -244,3 +247,174 @@ async function reopenSavedProject() {
 }
 
 reopenSavedProject();
+function renderReadinessChart(versions) {
+    const panel = el('div', null, 'evolution-chart');
+
+    const points = [...versions]
+        .sort((a, b) => a.version - b.version)
+        .map(v => ({
+            version: v.version,
+            score: Math.max(0, Math.min(
+                100,
+                Number(v.analysis.metrics.readiness) || 0
+            ))
+        }));
+
+    if (!points.length) {
+        return el('p', 'No saved versions yet.');
+    }
+
+    const first = points[0].score;
+    const latest = points[points.length - 1].score;
+    const change = latest - first;
+
+    const summary = el('div', null, 'chart-summary');
+
+    summary.append(
+        el('strong', latest + '%', 'chart-score'),
+        el('span',
+            `${change > 0 ? '+' : ''}${change} percentage points`,
+            change > 0 ? 'chart-positive' :
+            change < 0 ? 'chart-negative' : 'chart-neutral'
+        )
+    );
+
+    panel.append(summary);
+
+    const ns = 'http://www.w3.org/2000/svg';
+
+    const width = Math.max(420, points.length * 65 + 80);
+    const height = 220;
+    const left = 42;
+    const right = width - 25;
+    const top = 25;
+    const bottom = 175;
+
+    const svg = document.createElementNS(ns, 'svg');
+
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute(
+        'aria-label',
+        points.map(p => `Version ${p.version}: ${p.score}%`).join(', ')
+    );
+
+    svg.style.width = '100%';
+    svg.style.minWidth = width + 'px';
+
+    function draw(tag, attrs, content) {
+        const node = document.createElementNS(ns, tag);
+
+        for (const [key, value] of Object.entries(attrs)) {
+            node.setAttribute(key, value);
+        }
+
+        if (content !== undefined) {
+            node.textContent = content;
+        }
+
+        svg.appendChild(node);
+        return node;
+    }
+
+    [0, 25, 50, 75, 100].forEach(value => {
+        const y = bottom - (value / 100) * (bottom - top);
+
+        draw('line', {
+            x1: left,
+            y1: y,
+            x2: right,
+            y2: y,
+            stroke: '#d4d4d8',
+            'stroke-dasharray': '4 4'
+        });
+
+        draw('text', {
+            x: left - 8,
+            y: y + 4,
+            'text-anchor': 'end',
+            fill: '#71717a',
+            'font-size': 10
+        }, value + '%');
+    });
+
+    const coords = points.map((p, i) => ({
+        ...p,
+        x: points.length === 1
+            ? (left + right) / 2
+            : left + i * (right - left) / (points.length - 1),
+        y: bottom - (p.score / 100) * (bottom - top)
+    }));
+
+    const line = coords.map(
+        (p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`
+    ).join(' ');
+
+    if (coords.length > 1) {
+        draw('path', {
+            d: line +
+                ` L ${coords[coords.length - 1].x} ${bottom}` +
+                ` L ${coords[0].x} ${bottom} Z`,
+            fill: '#4f46e5',
+            opacity: '0.08'
+        });
+
+        draw('path', {
+            d: line,
+            fill: 'none',
+            stroke: '#4f46e5',
+            'stroke-width': 3,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round'
+        });
+    }
+
+    coords.forEach(p => {
+        const dot = draw('circle', {
+            cx: p.x,
+            cy: p.y,
+            r: 5,
+            fill: '#4f46e5',
+            stroke: '#ffffff',
+            'stroke-width': 2
+        });
+
+        const tooltip = document.createElementNS(ns, 'title');
+
+        tooltip.textContent =
+            `Version ${p.version}: ${p.score}% readiness`;
+
+        dot.appendChild(tooltip);
+
+        draw('text', {
+            x: p.x,
+            y: p.y - 12,
+            'text-anchor': 'middle',
+            fill: '#18181b',
+            'font-size': 12,
+            'font-weight': 700
+        }, p.score + '%');
+
+        draw('text', {
+            x: p.x,
+            y: bottom + 24,
+            'text-anchor': 'middle',
+            fill: '#52525b',
+            'font-size': 11
+        }, 'V' + p.version);
+    });
+
+    const scroll = el('div', null, 'chart-scroll');
+
+    scroll.append(svg);
+    panel.append(scroll);
+
+    panel.append(
+        el('p',
+            'Readiness across ' + points.length +
+            ' saved version(s). Based on verified project data.'
+        )
+    );
+
+    return panel;
+}

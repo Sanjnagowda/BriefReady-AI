@@ -176,6 +176,182 @@
                 padding: 16px;
             }
         }
+        /* BRIEFREADY AI 2.0 - LIGHT THEME */
+
+body.client-body {
+    background: #f4f4f5;
+    color: #18181b;
+    font-family: Inter, Arial, sans-serif;
+}
+
+.client-container {
+    max-width: 850px;
+    padding: 32px 20px;
+}
+
+.client-header {
+    background: transparent;
+    color: #18181b;
+    padding: 0;
+    margin-bottom: 28px;
+}
+
+.client-logo {
+    background: #18181b;
+    color: #ffffff;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+}
+
+.client-hero {
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    border-radius: 20px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+}
+
+.client-tag {
+    color: #2563eb;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.client-hero h1 {
+    color: #18181b;
+    font-size: clamp(26px, 5vw, 36px);
+    letter-spacing: -1px;
+    font-weight: 800;
+}
+
+.client-hero p {
+    color: #52525b;
+    font-size: 14px;
+}
+
+.client-progress {
+    background: #ffffff;
+    border: 1px solid #e4e4e7;
+    padding: 20px;
+    border-radius: 14px;
+    color: #18181b;
+}
+
+.progress-track {
+    background: #e4e4e7;
+}
+
+#progressFill {
+    background: #2563eb;
+    border-radius: 20px;
+}
+
+#clientQuestions .result-card {
+    background: #ffffff !important;
+    border: 1px solid #d4d4d8 !important;
+    color: #18181b !important;
+    border-radius: 16px !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+}
+
+#clientQuestions h3 {
+    color: #18181b !important;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+#clientQuestions .result-card > p {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e !important;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#clientQuestions textarea {
+    background: #fafafa !important;
+    color: #18181b !important;
+    border: 1px solid #d4d4d8 !important;
+    border-radius: 10px !important;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 110px;
+    resize: vertical;
+}
+
+#clientQuestions textarea::placeholder {
+    color: #71717a;
+}
+
+#clientQuestions textarea:focus {
+    outline: 2px solid #2563eb;
+}
+
+#clientQuestions label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #52525b !important;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#clientQuestions input[type="checkbox"] {
+    accent-color: #2563eb;
+    flex-shrink: 0;
+}
+
+.client-submit {
+    background: #18181b;
+    color: #ffffff;
+    border-radius: 12px;
+    transition: background 0.2s;
+}
+
+.client-submit:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+.client-submit:disabled {
+    background: #d4d4d8;
+    color: #52525b;
+    opacity: 1;
+}
+
+#clientStatus {
+    color: #52525b;
+    font-weight: 600;
+}
+
+.client-footer {
+    color: #71717a;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .client-container {
+        padding: 20px 14px;
+    }
+
+    .client-hero {
+        padding: 20px;
+    }
+
+    #clientQuestions .result-card {
+        padding: 16px !important;
+    }
+
+    #clientQuestions h3 {
+        font-size: 15px;
+    }
+}
     </style>
 </head>
 

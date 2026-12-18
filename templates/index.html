@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BriefReady AI | Workspace</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
 </head>
 <body>
 
@@ -19,16 +19,49 @@
 
     <div class="nav-label">WORKSPACE</div>
     <nav>
-        <a href="#overview" class="active">◈ Overview</a>
-        <a href="#workspace">▤ Project Workspace</a>
-        <a href="#dna">◎ Requirement DNA</a>
-        <a href="#radar">◉ Conflict Radar</a>
-        <a href="#bridge">↗ Client Bridge</a>
-        <a href="#brief">▧ Brief Studio</a>
-    </nav>
+    <a href="#overview" class="active">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
+    </a>
+
+    <a href="#workspace">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        Project Workspace
+    </a>
+
+    <a href="#dna">
+        <svg viewBox="0 0 24 24"><path d="M4 3c0 9 16 9 16 18M20 3C20 12 4 12 4 21M7 6h10M7 18h10"/></svg>
+        Requirement DNA
+    </a>
+
+    <a href="#radar">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7"/></svg>
+        Conflict Radar
+    </a>
+
+    <a href="#history">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-5 4 3 5-7"/></svg>
+        Project History
+    </a>
+
+    <a href="#bridge">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+        Client Bridge
+    </a>
+
+    <a href="#approvalDetails">
+        <svg viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></svg>
+        Approval Gate
+    </a>
+
+    <a href="#brief">
+        <svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h8"/></svg>
+        Brief Studio
+    </a>
+</nav>
 
     <div class="sidebar-bottom">
-        <strong>BriefReady AI v1.0</strong>
+        <strong>BriefReady AI v2.0</strong>
         <p>Built by Team Lumora</p>
     </div>
 </aside>
@@ -67,7 +100,7 @@
                     </button>
                 </div>
 
-                <p id="status">AI integration pending.</p>
+                <p id="status">Ready for requirement analysis.</p>
             </section>
 
             <section class="panel readiness">
@@ -148,7 +181,7 @@
                 <div class="section-label">06 / VALIDATION</div>
                 <h2>Approval Gate</h2>
                 <p>Review critical gaps before approving a project.</p>
-                <div class="empty">Awaiting validation</div>
+                <div id="approvalDetails">Awaiting validation</div>
             </div>
 
             <div class="panel">

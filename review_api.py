@@ -1,6 +1,10 @@
 from flask import Blueprint, request, jsonify
 from project_history import load_project, save_version
-from approval_engine import review_conflict, review_requirement
+from approval_engine import (
+    review_conflict,
+    review_requirement,
+    final_approval
+)
 
 
 def create_review_api(db):
@@ -52,10 +56,16 @@ def create_review_api(db):
                     analysis, item_id, decision
                 )
 
+            elif kind == "final" and decision == "approve":
+                result = final_approval(analysis)
+
             else:
                 return jsonify(
                     error="Invalid review type"
                 ), 400
+
+            if kind != "final":
+                result["final_approved"] = False
 
             saved = save_version(
                 db, project_id, token, result,
@@ -82,6 +92,7 @@ def create_review_api(db):
         except Exception:
             import traceback
             traceback.print_exc()
+
             return jsonify(
                 error="Unable to save review"
             ), 503
