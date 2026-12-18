@@ -311,6 +311,15 @@ function renderResults(data) {
                 );
             });
 
+            c.appendChild(el('p', 'Conflict ID: ' + (r.id || 'Pending')));
+            c.appendChild(el('strong', 'Status: ' + (r.status || 'Open')));
+            if (r.resolution_verified === true) {
+                c.appendChild(el('strong', 'Verified client clarification'));
+                c.appendChild(el('p', r.resolution_evidence));
+                c.appendChild(el('p', r.resolution_explanation));
+                c.appendChild(el('p', 'Resolution proposed - awaiting human approval'));
+            }
+
             if (r.evidence_verified === false) {
                 c.appendChild(
                     el(
@@ -501,7 +510,9 @@ bridgeButton.addEventListener('click', async () => {
                 questions: analysis.questions,
 
                 previous_requirements:
-                    analysis.requirements
+                    analysis.requirements,
+                previous_conflicts:
+                    analysis.conflicts || []
             }
         );
 
