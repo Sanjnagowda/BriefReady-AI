@@ -55,6 +55,7 @@ async function api(url, data, token) {
         opts.body = JSON.stringify(data);
     }
 
+    opts.signal = AbortSignal.timeout(90000);
     const res = await fetch(url, opts);
     let result;
 
