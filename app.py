@@ -378,5 +378,8 @@ def get_saved_project(project_id):
     except Exception:
         return error('Unable to load project', 503)
 
+from review_api import create_review_api
+app.register_blueprint(create_review_api(db))
+
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=int(os.getenv('PORT','5000')), debug=False)

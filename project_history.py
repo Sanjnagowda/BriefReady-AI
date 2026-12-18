@@ -176,10 +176,11 @@ def load_project(db, project_id, token):
     }
 
 
-def save_version(db, project_id, token, analysis):
+def save_version(db, project_id, token, analysis, expected_version=None):
     ref, _ = authorized_project(
         db, project_id, token
     )
+
 
     transaction = db.transaction()
 
@@ -190,6 +191,9 @@ def save_version(db, project_id, token, analysis):
         ).to_dict()
 
         latest = project["latest_version"]
+
+        if expected_version is not None and latest != expected_version:
+            raise ValueError("Project version changed. Reopen latest version.")
 
         previous_ref = ref.collection(
             "versions"

@@ -284,6 +284,7 @@ function renderResults(data) {
             evidence(c, r.evidence, r.evidence_source);
 
             c.appendChild(el('p', r.explanation));
+            addReviewControls(c, r, 'requirement');
 
             return c;
         },
@@ -322,7 +323,7 @@ function renderResults(data) {
                 c.appendChild(el('strong', 'Verified client clarification'));
                 c.appendChild(el('p', r.resolution_evidence));
                 c.appendChild(el('p', r.resolution_explanation));
-                c.appendChild(el('p', 'Resolution proposed - awaiting human approval'));
+                c.appendChild(el('p', r.status === 'Resolved' ? 'Resolution approved' : r.review_status === 'Rejected' ? 'Resolution rejected - further clarification required' : 'Resolution proposed - awaiting human approval'));
             }
 
             if (r.evidence_verified === false) {
@@ -334,6 +335,7 @@ function renderResults(data) {
                 );
             }
 
+            addReviewControls(c, r, 'conflict');
             return c;
         },
         'No potential conflicts detected by AI.'
