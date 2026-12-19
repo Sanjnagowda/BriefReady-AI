@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         status.textContent =
             "Thank you! Your responses have been submitted successfully.";
 
-        status.style.color = "#4ade80";
+        status.style.color = "#166534";
     }
 
     try {
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             "Unable to load questions.";
 
         status.textContent = error.message;
-        status.style.color = "#f87171";
+        status.style.color = "#b91c1c";
 
         return;
     }
@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (error) {
 
             status.textContent = error.message;
-            status.style.color = "#f87171";
+            status.style.color = "#b91c1c";
 
             submitBtn.textContent =
                 "Submit Clarifications";

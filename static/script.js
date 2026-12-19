@@ -40,6 +40,11 @@ function button(label, fn) {
 async function api(url, data, token) {
     const headers = {};
 
+    if ((url === '/api/create-bridge' || (url === '/api/analyze' && data && data.bridge_id)) && analysis && analysis.project) {
+        headers['X-Project-ID'] = analysis.project.project_id;
+        headers['X-Project-Token'] = analysis.project.access_token;
+    }
+
     if (token) {
         headers['X-Owner-Token'] = token;
     }
@@ -55,6 +60,7 @@ async function api(url, data, token) {
         opts.body = JSON.stringify(data);
     }
 
+    opts.signal = AbortSignal.timeout(90000);
     const res = await fetch(url, opts);
     let result;
 
@@ -131,7 +137,7 @@ function reset() {
     $('score').textContent = '0%';
 
     document.querySelector('.score-ring').style.background =
-        'conic-gradient(#263247 360deg, #263247 0deg)';
+        'conic-gradient(#e4e4e7 360deg, #e4e4e7 0deg)';
 
     document.querySelector('.readiness > p').textContent =
         'Awaiting analysis';
@@ -152,7 +158,7 @@ function reset() {
 const comparison = el('p', '');
 
 comparison.style.cssText =
-    'font-size:14px;margin-top:10px;color:#93c5fd';
+    'font-size:14px;margin-top:10px;color:#1d4ed8';
 
 document.querySelector('.readiness').appendChild(comparison);
 
@@ -216,6 +222,8 @@ function evidence(card, quote, source) {
 // Render analysis results
 
 function renderResults(data) {
+    renderApprovalGate(data);
+    renderReadinessIntelligence(data);
     const m = data.metrics;
 
     const score = Math.max(
@@ -227,8 +235,8 @@ function renderResults(data) {
 
     document.querySelector('.score-ring').style.background =
         `conic-gradient(
-            #818cf8 ${score * 3.6}deg,
-            #263247 0deg
+            #4f46e5 ${score * 3.6}deg,
+            #e4e4e7 0deg
         )`;
 
     document.querySelector('.readiness > p').textContent =
@@ -278,6 +286,7 @@ function renderResults(data) {
             evidence(c, r.evidence, r.evidence_source);
 
             c.appendChild(el('p', r.explanation));
+            addReviewControls(c, r, 'requirement');
 
             return c;
         },
@@ -310,6 +319,15 @@ function renderResults(data) {
                 );
             });
 
+            c.appendChild(el('p', 'Conflict ID: ' + (r.id || 'Pending')));
+            c.appendChild(el('strong', 'Status: ' + (r.status || 'Open')));
+            if (r.resolution_verified === true) {
+                c.appendChild(el('strong', 'Verified client clarification'));
+                c.appendChild(el('p', r.resolution_evidence));
+                c.appendChild(el('p', r.resolution_explanation));
+                c.appendChild(el('p', r.status === 'Resolved' ? 'Resolution approved' : r.review_status === 'Rejected' ? 'Resolution rejected - further clarification required' : 'Resolution proposed - awaiting human approval'));
+            }
+
             if (r.evidence_verified === false) {
                 c.appendChild(
                     el(
@@ -319,6 +337,7 @@ function renderResults(data) {
                 );
             }
 
+            addReviewControls(c, r, 'conflict');
             return c;
         },
         'No potential conflicts detected by AI.'
@@ -424,7 +443,9 @@ analyzeBtn.addEventListener('click', async () => {
     busy = true;
     syncButtons();
 
-    analyzeBtn.textContent = 'Analyzing...';
+    const analysisStarted = performance.now();
+    analyzeBtn.classList.add('analyzing');
+    const analysisTimer = setInterval(() => { analyzeBtn.textContent = 'Analyzing... ' + ((performance.now()-analysisStarted)/1000).toFixed(1) + 's'; }, 100);
 
     statusText.textContent =
         'AI is extracting requirements and verifying evidence...';
@@ -436,15 +457,18 @@ analyzeBtn.addEventListener('click', async () => {
         );
 
         renderResults(analysis);
+        showProjectHistory(analysis.project);
 
         statusText.textContent =
-            'Analysis completed successfully.';
+            'Analysis completed in ' + ((performance.now()-analysisStarted)/1000).toFixed(1) + ' seconds.';
 
     } catch (e) {
         analysis = null;
         statusText.textContent = e.message;
 
     } finally {
+        clearInterval(analysisTimer);
+        analyzeBtn.classList.remove('analyzing');
         busy = false;
 
         analyzeBtn.textContent =
@@ -500,7 +524,9 @@ bridgeButton.addEventListener('click', async () => {
                 questions: analysis.questions,
 
                 previous_requirements:
-                    analysis.requirements
+                    analysis.requirements,
+                previous_conflicts:
+                    analysis.conflicts || []
             }
         );
 
@@ -544,7 +570,7 @@ function renderBridge(b) {
     );
 
     status.id = 'bridgeStatus';
-    status.style.color = '#fbbf24';
+    status.style.color = '#92400e';
 
     const field = el('input');
 
@@ -552,8 +578,8 @@ function renderBridge(b) {
     field.readOnly = true;
 
     field.style.cssText =
-        'width:100%;padding:12px;background:#080f20;' +
-        'color:#93c5fd;border:1px solid #334155;' +
+        'width:100%;padding:12px;background:#eff6ff;' +
+        'color:#1d4ed8;border:1px solid #bfdbfe;' +
         'border-radius:8px;margin:12px 0';
 
     const open = el('a', 'Open Questionnaire');
@@ -563,7 +589,7 @@ function renderBridge(b) {
     open.rel = 'noopener noreferrer';
 
     open.style.cssText =
-        'display:inline-block;color:#60a5fa;margin:15px';
+        'display:inline-block;color:#2563eb;margin:15px';
 
     const answers = el('div');
 
@@ -611,7 +637,7 @@ async function poll(b, g) {
             status.textContent =
                 'Client responses received';
 
-            status.style.color = '#4ade80';
+            status.style.color = '#047857';
 
             displayAnswers(list(data.answers));
 
@@ -669,8 +695,8 @@ function displayAnswers(answers) {
                 .test(String(r.answer).trim());
 
         a.style.color = uncertain
-            ? '#fbbf24'
-            : '#4ade80';
+            ? '#92400e'
+            : '#047857';
 
         c.append(
             el('strong', r.question),
@@ -730,6 +756,7 @@ async function reanalyze(b, g) {
         renderResults(result);
 
         analysis = result;
+        showProjectHistory(result.project);
 
         const delta =
             Number(result.metrics.readiness) -
@@ -743,10 +770,14 @@ async function reanalyze(b, g) {
         status.textContent =
             'Client responses incorporated. Re-analysis complete.';
 
-        status.style.color = '#4ade80';
+        status.style.color = '#047857';
 
         statusText.textContent =
             'Intelligent re-analysis completed successfully.';
+
+        activeBridge = null;
+        clearTimeout(timer);
+        timer = null;
 
     } catch (e) {
         if (
@@ -759,7 +790,7 @@ async function reanalyze(b, g) {
         status.textContent =
             'Re-analysis failed: ' + e.message;
 
-        status.style.color = '#fbbf24';
+        status.style.color = '#92400e';
 
         statusText.textContent =
             'Original analysis retained. Retry re-analysis in Client Bridge.';
