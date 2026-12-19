@@ -165,6 +165,16 @@ PROJECT DATA:\n''' + json.dumps(dict(original_request=original, client_clarifica
                 continue
             quote = clean_quote(item.get('evidence', ''))
             source = source_of(quote, sources)
+            if not source and isinstance(quote, str) and quote.strip():
+                pattern = r'\s+'.join(
+                    re.escape(word) for word in quote.split()
+                )
+                for label, value in sources:
+                    match = re.search(pattern, value, re.IGNORECASE)
+                    if match:
+                        quote = match.group(0)
+                        source = label
+                        break
             status = item.get('status')
             status = status if status in STATUSES and source else 'Missing'
             matched = next((old for old in previous if old.get('id') not in used and old.get('id') == item.get('id')), None)
